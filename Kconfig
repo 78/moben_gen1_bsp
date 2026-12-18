@@ -1,0 +1,22 @@
+menu "Moben Gen1 BSP Configuration"
+
+    config MOBEN_BSP_ENABLE_AUDIO
+        bool "Enable PDM microphone driver"
+        default y
+        help
+            Include the onboard PDM microphone driver (PdmMicrophone).
+
+    config MOBEN_BSP_ENABLE_WIFI
+        bool "Enable Wi-Fi station modem driver"
+        default y
+        help
+            Include the Wi-Fi station wrapper (WifiModem).
+
+    config MOBEN_BSP_ENABLE_CELLULAR
+        bool "Enable 4G cellular modem driver"
+        default y
+        help
+            Include the 4G cellular modem driver (CellularModem) and
+            closed-loop modem power controller (ModemPowerController).
+
+endmenu
