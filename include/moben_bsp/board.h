@@ -8,9 +8,11 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 #include <mutex>
 
 #include "moben_bsp/board_config.h"
+#include "moben_bsp/button.h"
 #include "moben_bsp/epaper_driver.h"
 #include "moben_bsp/pmic.h"
 
@@ -62,6 +64,13 @@ public:
     // Hardware singleton accessors.
     Pmic& GetPmic();
     EPaperDriver* GetDisplay();
+
+    // Board-level button abstraction (direct GPIO on Gen1; mixed GPIO + I2C expander on Gen2).
+    std::unique_ptr<Button> CreateButton(BoardButton button,
+                                         uint16_t long_press_time_ms = 0,
+                                         uint16_t short_press_time_ms = 0,
+                                         bool enable_power_save = false);
+    bool IsButtonPressed(BoardButton button) const;
 
 #if CONFIG_MOBEN_BSP_ENABLE_AUDIO
     PdmMicrophone& GetMicrophone();

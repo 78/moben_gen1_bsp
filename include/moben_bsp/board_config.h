@@ -18,6 +18,13 @@
 // execute inline on the driver's callback context.
 using MobenEventDispatcher = std::function<void(std::function<void()>)>;
 
+enum class BoardButton : uint8_t {
+    kVoice = 0,
+    kPrev,
+    kNext,
+    kCustom,
+};
+
 #ifdef CONFIG_IDF_TARGET_ESP32C5
 
 // ==================== GPIO Configuration - 4G Modem ====================

@@ -56,6 +56,32 @@ EPaperDriver* MobenBoard::GetDisplay() {
     return EPaperDriver::GetInstance();
 }
 
+std::unique_ptr<Button> MobenBoard::CreateButton(BoardButton button,
+                                                 uint16_t long_press_time_ms,
+                                                 uint16_t short_press_time_ms,
+                                                 bool enable_power_save) {
+    gpio_num_t pin = GPIO_NUM_NC;
+    switch (button) {
+        case BoardButton::kVoice: pin = BOOT_BUTTON_PIN; break;
+        case BoardButton::kPrev:  pin = PREV_BUTTON_PIN; break;
+        case BoardButton::kNext:  pin = NEXT_BUTTON_PIN; break;
+        case BoardButton::kCustom: return nullptr;
+    }
+    gpio_reset_pin(pin);
+    return std::make_unique<Button>(pin, false, long_press_time_ms, short_press_time_ms, enable_power_save);
+}
+
+bool MobenBoard::IsButtonPressed(BoardButton button) const {
+    gpio_num_t pin = GPIO_NUM_NC;
+    switch (button) {
+        case BoardButton::kVoice: pin = BOOT_BUTTON_PIN; break;
+        case BoardButton::kPrev:  pin = PREV_BUTTON_PIN; break;
+        case BoardButton::kNext:  pin = NEXT_BUTTON_PIN; break;
+        case BoardButton::kCustom: return false;
+    }
+    return gpio_get_level(pin) == 0;
+}
+
 #if CONFIG_MOBEN_BSP_ENABLE_AUDIO
 PdmMicrophone& MobenBoard::GetMicrophone() {
     return PdmMicrophone::GetInstance();

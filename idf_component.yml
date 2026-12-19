@@ -1,4 +1,4 @@
-version: "0.1.1"
+version: "0.1.2"
 description: "Moben Gen1 hardware Board Support Package (BSP) for ESP32-S3 / ESP32-C5"
 license: "Apache-2.0"
 repository: https://github.com/78/moben_gen1_bsp

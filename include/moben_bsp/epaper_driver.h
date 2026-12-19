@@ -14,8 +14,17 @@ enum class EPaperUpdateMode {
     kEpaperFullUpdate,
     kEpaperPartialUpdate,
     kEpaperInvertPartialUpdate,  // Invert display first, then normal update (for GoodDisplay)
-    kEpaperGrayscaleUpdate,      // 4-gray full update (two-plane data, 2x buffer size)
+    kEpaperGrayscaleUpdate,      // Grayscale full update (Gen1: 4-gray 2-plane; Gen2: 16-gray 4bpp)
 };
+
+#ifndef MOBEN_EPAPER_PIXEL_FORMAT_DEFINED
+#define MOBEN_EPAPER_PIXEL_FORMAT_DEFINED
+enum class EPaperPixelFormat : uint8_t {
+    kTransposed1Bpp = 0,         // Gen1 monochrome: 1bpp transposed, 1=white
+    kTransposed2Plane4Gray = 1,  // Gen1 4-gray: two transposed 1bpp planes
+    kLinear4Bpp16Gray = 2,       // Gen2 16-gray: portrait linear 4bpp, high nibble first (0x0=black..0xF=white)
+};
+#endif
 
 // EPaper driver base class
 class EPaperDriver {
@@ -58,13 +67,20 @@ public:
     virtual const char* data_format() const = 0;
     virtual uint16_t max_width() const = 0;
     virtual uint16_t max_height() const = 0;
+    virtual EPaperPixelFormat pixel_format(EPaperUpdateMode mode) const {
+        return mode == EPaperUpdateMode::kEpaperGrayscaleUpdate
+            ? EPaperPixelFormat::kTransposed2Plane4Gray
+            : EPaperPixelFormat::kTransposed1Bpp;
+    }
+    virtual int gray_levels() const {
+        return kDisplayGrayLevel == DisplayGrayLevel::k4Gray ? 4 : 2;
+    }
 
     uint16_t width() const { return width_; }
     uint16_t height() const { return height_; }
 
-    // Power management is delegated to the bus so external callers can still
-    // gate PMIC/SPI after the display enters sleep.
-    void EnablePower() { bus_->EnablePower(); }
-    void DisablePower() { bus_->DisablePower(); }
-    bool IsPowerEnabled() const { return bus_->IsPowerEnabled(); }
+    // Power management is delegated to the bus on Gen1 and to TPS651851 on Gen2.
+    virtual void EnablePower() { bus_->EnablePower(); }
+    virtual void DisablePower() { bus_->DisablePower(); }
+    virtual bool IsPowerEnabled() const { return bus_->IsPowerEnabled(); }
 };
