@@ -122,6 +122,13 @@ public:
     using CellInfo = UartEthModem::CellInfo;
     using CellInfoResult = UartEthModem::CellInfoResult;
 
+    struct IdleStatus {
+        int state = -1;
+        uint32_t retries = 0, stalls = 0;
+        bool stalled = false, cpu_locked = false;
+    };
+    IdleStatus GetIdleStatus() const;
+    bool RecoverStalledIdle();
     int GetCsq();
     std::string GetImei() const;
     std::string GetIccid() const;

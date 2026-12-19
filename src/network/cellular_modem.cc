@@ -55,7 +55,7 @@ CellularModem::CellularModem() {
     // Create network ready timeout timer.
     // skip_unhandled_events = false so the timer can wake the CPU from light
     // sleep on its own; pm_lock_cpu_max_ above is ESP_PM_CPU_FREQ_MAX which
-    // does NOT block light sleep, so without this the registration timeout
+    // can be released during registration. Without this timer the timeout
     // could be deferred indefinitely until some unrelated interrupt fires.
     // See esp_timer_get_next_alarm_for_wake_up in components/esp_timer/src/esp_timer.c.
     esp_timer_create_args_t timer_args = {
@@ -305,6 +305,20 @@ void CellularModem::Reboot() {
                 static_cast<uint64_t>(config_.network_ready_timeout_ms) * 1000ULL);
         }
     }
+}
+
+CellularModem::IdleStatus CellularModem::GetIdleStatus() const {
+    if (!driver_) return {};
+    esp_pm_lock_instance_stats_t pm{};
+    const bool locked = pm_lock_cpu_max_ &&
+        esp_pm_lock_get_stats(pm_lock_cpu_max_, &pm) == ESP_OK && pm.acquired;
+    return {static_cast<int>(driver_->GetWorkingState()), 0, 0, false, locked};
+}
+
+bool CellularModem::RecoverStalledIdle() {
+    // uart-eth-modem >= 0.7.4 fixes the idle handshake timestamp underflow
+    // directly without stalled-handshake counters; keep hook for callers.
+    return false;
 }
 
 int CellularModem::GetCsq() {
