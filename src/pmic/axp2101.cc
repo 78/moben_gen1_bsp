@@ -49,20 +49,12 @@ bool Axp2101::IsVbusGood() {
 }
 
 bool Axp2101::IsVbusPresent() {
-    if (IsVbusGood()) return true;
-
-    // Only consult the VBUS ADC fallback while REG 0x30 bit 2 (VBUS ADC) is
-    // enabled; when disabled in battery-only standby, REG 0x38/0x39 can hold a
-    // stale reading from before unplug.
-    if ((ReadReg(0x30) & (1 << 2)) == 0) return false;
-
-    // The ADC reports input voltage even before charge source qualification.
-    // Read the high six bits first, then the low byte (1 mV per count).
-    const uint8_t high = ReadReg(0x38) & 0x3f;
-    const uint8_t low = ReadReg(0x39);
-    const unsigned millivolts = (static_cast<unsigned>(high) << 8) | low;
-    constexpr unsigned kVbusPresentMillivolts = 3900;
-    return millivolts >= kVbusPresentMillivolts;
+    // AXP2101 REG 0x38/0x39 (VBUS ADC) is unreliable when VBUS_GOOD (REG 0x00
+    // bit 5) is 0: floating VBUS can read full-scale 0x3FFF (16383 mV) or hold
+    // a stale value from a previous USB session. Trust VBUS_GOOD directly; the
+    // brief qualification window after insertion is handled by VINSERT_IRQ and
+    // the caller's post-edge settle recheck.
+    return IsVbusGood();
 }
 
 int Axp2101::GetBatteryLevel() {
